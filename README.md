@@ -174,6 +174,11 @@ One improvement I would consider with more time is adding a more detailed assign
 The application currently uses the three agents supplied with the initial seed data. Agent creation and editing are not part of the current implementation.
 
 ## Screenshots
+<img width="1902" height="1047" alt="DashBoard1 png" src="https://github.com/user-attachments/assets/34f1f6b8-c585-4bfa-9767-69497b8dab50" />
+<img width="1901" height="1047" alt="Dashboard2  png" src="https://github.com/user-attachments/assets/875df013-8996-47c1-99c8-8bbfc45fc004" />
+<img width="1902" height="1051" alt="Request png" src="https://github.com/user-attachments/assets/09cccb2d-c6d7-4182-ab41-51b3352a9e97" />
+<img width="1917" height="1047" alt="Team png" src="https://github.com/user-attachments/assets/2dcd36e4-ecb9-46b6-b2cf-fd3c31322050" />
+
 
 ## Time Spent
 
