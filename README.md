@@ -1,36 +1,181 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QuickOps – Operations Management System
+
+QuickOps is a request management application that helps a team organise incoming operational requests and distribute them among available agents.
+
+Each request has a required skill, priority and estimated effort. The assignment process checks agent skills and remaining capacity before deciding who can handle each request. Requests that cannot be assigned stay in the queue with a reason.
+
+## Features
+
+- Dashboard showing request statistics and team workload.
+- View and manage operational requests.
+- Create, edit and delete requests.
+- Filter requests by priority and assignment status.
+- View agent skills and available capacity.
+- Automatically assign requests based on priority, skills and capacity.
+- Display reasons when a request cannot be assigned.
+- Store requests and assignments in a local SQLite database.
+
+## Tech Stack
+
+- **Frontend:** Next.js, React, TypeScript, Tailwind CSS
+- **Backend:** Next.js API Routes
+- **Database:** SQLite
+- **Database Library:** better-sqlite3
+- **Testing:** Vitest
+- **Icons:** Lucide React
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js
+- npm
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone <https://github.com/Rishi9508/QuickOps>
+cd QuickOps
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The SQLite database is created locally in the `data` directory. On its first run, the application loads the initial agents and requests from the seed data.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project Structure
 
-## Learn More
+```text
+QuickOps/
+├── data/
+│   ├── seed.json
+│   └── quickops.db
+├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── agents/
+│   │   │   ├── assignments/
+│   │   │   ├── health/
+│   │   │   └── requests/
+│   │   └── page.tsx
+│   └── lib/
+│       ├── assignment.ts
+│       ├── assignment.test.ts
+│       └── db.ts
+├── package.json
+└── README.md
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Database Design
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The application uses three main tables.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Agents**
 
-## Deploy on Vercel
+Stores each agent's ID, name, supported skills and total capacity.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Requests**
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Stores the request ID, title, priority, creation date, required skill, effort points and unassigned reason.
+
+**Assignments**
+
+Stores the relationship between a request and its assigned agent, along with the assignment timestamp.
+
+A request can have one assignment. Existing assignments are preserved when the assignment process runs again.
+
+## Assignment Logic
+
+The assignment process follows a fixed set of rules:
+
+1. Only requests without an existing assignment are considered.
+2. Requests are sorted by priority, with priority 1 processed first.
+3. Requests with the same priority are ordered by creation date and then request ID.
+4. An agent must have the required skill and enough remaining capacity.
+5. When multiple agents qualify, the agent with the greatest remaining capacity after taking the request is selected.
+6. If capacity is tied, the agent with the lower ID is selected.
+7. If no agent has the required skill, the request receives `no_matching_skill`.
+8. If the skill exists but no agent has sufficient capacity, the request receives `no_capacity`.
+
+Capacity is calculated using existing assignments as well as assignments made during the current run.
+
+The process does not modify existing assignments, so running it again without adding new requests does not create duplicate assignments.
+
+## API Endpoints
+
+| Method | Endpoint               | Purpose                                  |
+| ------ | ---------------------- | ---------------------------------------- |
+| GET    | `/api/health`          | Check application and database status    |
+| GET    | `/api/agents`          | Retrieve agents and their capacity       |
+| GET    | `/api/requests`        | Retrieve requests and assignment details |
+| POST   | `/api/requests`        | Create a new request                     |
+| PATCH  | `/api/requests`        | Update an existing request               |
+| DELETE | `/api/requests`        | Delete a request                         |
+| POST   | `/api/assignments/run` | Run the assignment process               |
+
+### Request Validation
+
+New requests must contain:
+
+- Title: 3–120 characters
+- Priority: 1, 2 or 3
+- Skill: `api`, `ui`, `data` or `security`
+- Effort points: 1–5
+
+The server generates the request ID and creation timestamp.
+
+## Running Tests
+
+Run the automated tests:
+
+```bash
+npm test
+```
+
+Run ESLint:
+
+```bash
+npm run lint
+```
+
+Create a production build:
+
+```bash
+npm run build
+```
+
+The assignment tests cover skill matching, request priority, insufficient capacity, tie-breaking, existing capacity usage and repeated assignment runs.
+
+## Design Notes
+
+SQLite was chosen because the application is small and does not need a separate database server. It keeps the setup simple while providing persistent storage.
+
+The assignment logic is kept separate from the API route so it can be tested independently using an in-memory database.
+
+The assignment process uses the database's existing assignments to calculate available capacity. This prevents the application from allocating more work than an agent can handle.
+
+One improvement I would consider with more time is adding a more detailed assignment history, so coordinators can review when requests were assigned and how the team's workload changed over time.
+
+## Current Scope
+
+The application currently uses the three agents supplied with the initial seed data. Agent creation and editing are not part of the current implementation.
+
+## Screenshots
+
+## Time Spent
+
+[4 hours  30 minutes .]
+
